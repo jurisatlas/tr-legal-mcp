@@ -28,13 +28,16 @@ set "IN_ZIP=0"
 echo "%SCRIPT_DIR%" | findstr /i "\.zip\\" >nul 2>&1
 if not errorlevel 1 set "IN_ZIP=1"
 
-if "%IN_ZIP%"=="0" if exist "%LOCAL_PS1%" (
-    echo [*] Yerel kurulum betigi bulundu, kurulum baslatiliyor...
-    "%PSEXE%" -NoLogo -NoProfile -ExecutionPolicy Bypass -File "%LOCAL_PS1%" %*
-    set "RC=%ERRORLEVEL%"
-    goto finish
-)
+if "%IN_ZIP%"=="0" if exist "%LOCAL_PS1%" goto run_local
+goto download_remote
 
+:run_local
+echo [*] Yerel kurulum betigi bulundu, kurulum baslatiliyor...
+"%PSEXE%" -NoLogo -NoProfile -ExecutionPolicy Bypass -File "%LOCAL_PS1%" %*
+set "RC=%ERRORLEVEL%"
+goto finish
+
+:download_remote
 if "%IN_ZIP%"=="1" (
     echo [*] Sikistirilmis arsiv onizlemesinden acildi; guncel dosyalar GitHub'dan arka planda indiriliyor...
 ) else (

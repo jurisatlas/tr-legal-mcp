@@ -9,10 +9,14 @@ set "IN_ZIP=0"
 echo "%SCRIPT_DIR%" | findstr /i "\.zip\\" >nul 2>&1
 if not errorlevel 1 set "IN_ZIP=1"
 
-if "%IN_ZIP%"=="0" if exist "%~dp0Click_Here_To_Install_Windows.bat" (
-    call "%~dp0Click_Here_To_Install_Windows.bat" %*
-    exit /b %ERRORLEVEL%
-)
+if "%IN_ZIP%"=="0" if exist "%~dp0Click_Here_To_Install_Windows.bat" goto run_main_bat
+goto download_remote
+
+:run_main_bat
+call "%~dp0Click_Here_To_Install_Windows.bat" %*
+exit /b %ERRORLEVEL%
+
+:download_remote
 
 rem Tek basina veya ZIP onizlemesinden acildiginda GitHub'dan guncel install.ps1'i arka planda indirip calistirir
 echo ========================================================================
