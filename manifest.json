@@ -1,0 +1,246 @@
+{
+  "manifest_version": "0.4",
+  "name": "tr-legal-mcp",
+  "display_name": "JurisAtlas Türkiye — Türk Hukuku, Yargı & UYAP Mevzuat (24 Kurum)",
+  "version": "2.0.0",
+  "description": "Read-only official Turkish legislation (UYAP Mevzuat & Resmî Gazete), 3-tier court precedent (Yargıtay, Danıştay, AYM, BAM, UYAP Emsal, AİHM), and 13 Turkish regulatory authorities.",
+  "long_description": "JurisAtlas Türkiye (tr-legal-mcp) connects Claude Desktop directly to 24 official Turkish judicial, legislation, and regulatory archives (Yargıtay, Danıştay, Constitutional Court / AYM, UYAP Emsal, UYAP Bedesten Unified Case Law, Uyuşmazlık, Sayıştay, ECtHR HUDOC, UYAP Mevzuat, Resmî Gazete, KİK, Rekabet Kurumu, KVKK, BDDK, BTK, EPDK, GİB, HSK, KDK, Reklam Kurulu, Sigorta Tahkim, SPK, TBB, and optional Semantic Search). It is 100% read-only, never accesses your personal files, requires zero API keys, and runs locally on your device.",
+  "author": {
+    "name": "JurisAtlas & ailurophile99",
+    "email": "noreply@users.noreply.github.com",
+    "url": "https://github.com/jurisatlas/tr-legal-mcp"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/jurisatlas/tr-legal-mcp"
+  },
+  "homepage": "https://jurisatlas.github.io",
+  "documentation": "https://github.com/jurisatlas/tr-legal-mcp#readme",
+  "support": "https://github.com/jurisatlas/tr-legal-mcp/issues",
+  "license": "MIT",
+  "privacy_policies": [
+    "https://github.com/jurisatlas/tr-legal-mcp/blob/main/SECURITY.md"
+  ],
+  "keywords": [
+    "turkish-law",
+    "turkiye",
+    "jurisatlas",
+    "yargitay",
+    "danistay",
+    "anayasa",
+    "uyap",
+    "mevzuat",
+    "resmigazete",
+    "kvkk",
+    "legal",
+    "read-only",
+    "mcp"
+  ],
+  "server": {
+    "type": "uv",
+    "entry_point": "mcp_server_main.py",
+    "mcp_config": {
+      "command": "uv",
+      "args": [
+        "run",
+        "--directory",
+        "${__dirname}",
+        "tr-legal-mcp"
+      ],
+      "env": {
+        "PYTHONIOENCODING": "utf-8",
+        "PYTHONUTF8": "1",
+        "PYTHONPATH": "${__dirname}"
+      }
+    }
+  },
+  "tools": [
+    {
+      "name": "ictihat_ara",
+      "description": "Search Turkish court decisions across Yargıtay, Danıştay, BAM (İstinaf), and first-instance courts via UYAP Bedesten (read-only)."
+    },
+    {
+      "name": "ictihat_getir",
+      "description": "Retrieve the full Markdown text of a Turkish court decision from UYAP Bedesten (read-only)."
+    },
+    {
+      "name": "karar_atif_zinciri",
+      "description": "Extract and follow internal statute and precedent citations inside a Turkish court decision (read-only)."
+    },
+    {
+      "name": "search_bedesten_unified",
+      "description": "Unified case law search across Yargıtay, Danıştay, Yerel Hukuk, İstinaf (BAM), and KYB decisions (read-only)."
+    },
+    {
+      "name": "get_bedesten_document_markdown",
+      "description": "Download full Markdown text of a UYAP Bedesten court decision by document ID (read-only)."
+    },
+    {
+      "name": "search_emsal_detailed_decisions",
+      "description": "Search UYAP Emsal precedent decisions across Turkish courts (read-only)."
+    },
+    {
+      "name": "get_emsal_document_markdown",
+      "description": "Retrieve full Markdown text of a UYAP Emsal decision (read-only)."
+    },
+    {
+      "name": "search_anayasa_unified",
+      "description": "Search Turkish Constitutional Court (Anayasa Mahkemesi) Norm Review and Individual Application decisions (read-only)."
+    },
+    {
+      "name": "get_anayasa_document_unified",
+      "description": "Retrieve full Markdown text of an Anayasa Mahkemesi decision (read-only)."
+    },
+    {
+      "name": "search_uyusmazlik_decisions",
+      "description": "Search Court of Jurisdictional Disputes (Uyuşmazlık Mahkemesi) decisions (read-only)."
+    },
+    {
+      "name": "search_sayistay_unified",
+      "description": "Search Turkish Court of Accounts (Sayıştay) General Assembly, Appeals, and Chamber decisions (read-only)."
+    },
+    {
+      "name": "aihm_ictihat_ara",
+      "description": "Search European Court of Human Rights (AİHM / ECtHR) judgments via official HUDOC database (read-only)."
+    },
+    {
+      "name": "get_aihm_document",
+      "description": "Retrieve full paginated Markdown text of an ECtHR / AİHM HUDOC judgment (read-only)."
+    },
+    {
+      "name": "mevzuat_ara",
+      "description": "Search Turkish legislation (Kanun, Yönetmelik, CBK, KHK, Tebliğ, Tüzük) via UYAP Mevzuat (read-only)."
+    },
+    {
+      "name": "mevzuat_madde_agaci",
+      "description": "Retrieve the hierarchical table of contents (article tree) of a Turkish statute or regulation (read-only)."
+    },
+    {
+      "name": "mevzuat_madde_getir",
+      "description": "Retrieve a single exact article from UYAP Mevzuat for high token efficiency (read-only)."
+    },
+    {
+      "name": "get_mevzuat_document",
+      "description": "Retrieve full text of a Turkish legislative act from UYAP Mevzuat (read-only)."
+    },
+    {
+      "name": "mevzuat_icinde_ara",
+      "description": "Search keywords inside a specific Turkish statute or regulation (read-only)."
+    },
+    {
+      "name": "resmi_gazete_fihrist",
+      "description": "Retrieve the Official Gazette (Resmî Gazete) table of contents for a specific date (read-only)."
+    },
+    {
+      "name": "resmi_gazete_madde_getir",
+      "description": "Retrieve an Official Gazette article (.htm or .pdf) as Markdown (read-only)."
+    },
+    {
+      "name": "resmi_gazete_ara",
+      "description": "Search Official Gazette fihrist titles across a date range (read-only)."
+    },
+    {
+      "name": "search_kik_v2_decisions",
+      "description": "Search Public Procurement Authority (KİK / EKAP) decisions (read-only)."
+    },
+    {
+      "name": "search_rekabet_kurumu_decisions",
+      "description": "Search Turkish Competition Authority (Rekabet Kurumu) board decisions (read-only)."
+    },
+    {
+      "name": "search_kvkk_decisions",
+      "description": "Search Personal Data Protection Authority (KVKK) board decisions (read-only)."
+    },
+    {
+      "name": "search_bddk_decisions",
+      "description": "Search Banking Regulation and Supervision Agency (BDDK) decisions (read-only)."
+    },
+    {
+      "name": "search_btk_decisions",
+      "description": "Search Information and Communication Technologies Authority (BTK) decisions (read-only)."
+    },
+    {
+      "name": "search_epdk_decisions",
+      "description": "Search Energy Market Regulatory Authority (EPDK) board decisions (read-only)."
+    },
+    {
+      "name": "search_gib_ozelge",
+      "description": "Search Revenue Administration (GİB) tax rulings (Özelge) (read-only)."
+    },
+    {
+      "name": "search_hsk_decisions",
+      "description": "Search Council of Judges and Prosecutors (HSK) decisions (read-only)."
+    },
+    {
+      "name": "search_kdk_decisions",
+      "description": "Search Ombudsman Institution (Kamu Denetçiliği Kurumu / KDK) decisions (read-only)."
+    },
+    {
+      "name": "search_reklam_bulten_ici",
+      "description": "Search Ministry of Trade Advertising Board (Reklam Kurulu) bulletins (read-only)."
+    },
+    {
+      "name": "search_sigorta_tahkim_decisions",
+      "description": "Search Insurance Arbitration Commission (Sigorta Tahkim Komisyonu) decisions (read-only)."
+    },
+    {
+      "name": "search_spk_decisions",
+      "description": "Search Capital Markets Board (SPK) bulletins and board decisions (read-only)."
+    },
+    {
+      "name": "search_tbb_decisions",
+      "description": "Search Union of Turkish Bar Associations (TBB) Disciplinary Board decisions (read-only)."
+    },
+    {
+      "name": "check_government_servers_health",
+      "description": "Check live connectivity and availability of official Turkish legal API endpoints (read-only)."
+    }
+  ],
+  "prompts": [
+    {
+      "name": "turk_hukuku_ictihat_ve_mevzuat_arastirmasi",
+      "description": "Türk hukukunda mevzuat ve 3 kademeli yargı içtihadı için yapılandırılmış, kaynak doğrulamalı araştırma şablonu.",
+      "arguments": [
+        "hukuki_sorun",
+        "mahkeme_duzeyi"
+      ],
+      "text": "İlgili kanun maddelerini UYAP Mevzuat üzerinden getir, İlk Derece / İstinaf (BAM) / Yüksek Yargı (Yargıtay, Danıştay, AYM) içtihatlarını tara ve her atfı esas/karar numarasıyla doğrula."
+    },
+    {
+      "name": "dilekce_atif_dogrulama",
+      "description": "Dilekçe veya hukuki mütalaa taslağındaki tüm mevzuat ve yargı kararı atıflarını resmî veritabanlarında kontrol eder.",
+      "arguments": [
+        "dilekce_metni"
+      ],
+      "text": "Taslaktaki tüm kanun maddesi ve mahkeme kararı atıflarını çıkar, UYAP Mevzuat ve yüksek yargı araçlarıyla kontrol edip DOĞRULANDI / DOĞRULANAMADI tablosu oluştur."
+    },
+    {
+      "name": "turk_yargi_hiyerarsisi_haritasi",
+      "description": "Uyuşmazlık türüne göre Türkiye'nin 3 kademeli yargı örgütünü ve kanun yolu akışını haritalandırır.",
+      "arguments": [
+        "uyusmazlik_turu"
+      ],
+      "text": "İlk Derece, İstinaf (BAM/BİM) ve Yüksek Yargı (Yargıtay, Danıştay, AYM, Uyuşmazlık, Sayıştay, AİHM) aşamalarını ve ilgili usul kanunu maddelerini özetle."
+    },
+    {
+      "name": "duzenleyici_kurum_uyum_kontrolu",
+      "description": "13 Türk düzenleyici kurum kararları ve ilgili mevzuat açısından uyum kontrolü yapar.",
+      "arguments": [
+        "konu",
+        "kurumlar"
+      ],
+      "text": "KVKK, Rekabet, BDDK, SPK, BTK, EPDK, GİB, KİK, Reklam Kurulu ve Sigorta Tahkim kararlarını tarayarak ilgili mevzuatla birlikte uyum analizi sun."
+    }
+  ],
+  "compatibility": {
+    "claude_desktop": ">=0.10.0",
+    "platforms": [
+      "darwin",
+      "win32",
+      "linux"
+    ],
+    "runtimes": {
+      "python": ">=3.11,<3.14"
+    }
+  }
+}

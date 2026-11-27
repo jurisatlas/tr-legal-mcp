@@ -1,0 +1,27 @@
+# Hermes local assets
+node_modules/
+.venv/
+venv/
+.mcp.json
+dist/
+build/
+*.egg-info/
+__pycache__/
+*.pyc
+*.pyo
+.env
+*.env.*
+!.env.example
+*.pem
+*.key
+*.log
+.cache/
+
+cache/
+data/
+
+# Kurulum yedekleri
+*.yargi-yedek
+*.yargi-tmp
+*.bak.*
+*.jurisatlas.tmp
