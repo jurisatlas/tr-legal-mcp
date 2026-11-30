@@ -3,7 +3,7 @@
 JurisAtlas Türkiye (`tr-legal-mcp`) — Kurulum, Yapılandırma, Kaldırma ve Doğrulama Yardımcısı (v2.0.0)
 
 Özellikler:
-- Kurulu yapay zekâ uygulamalarını otomatik tespit eder (Claude Desktop MSIX/Klasik,
+- Kurulu yapay zeka uygulamalarını otomatik tespit eder (Claude Desktop MSIX/Klasik,
   Claude Code, VS Code `servers` + Cline + Roo Code, Cursor, Windsurf, Google Antigravity,
   Gemini CLI, OpenAI Codex CLI TOML, LM Studio, Continue.dev, OpenCode, Kimi Code, Hermes).
 - Her değişiklikten önce zaman damgalı yedek (`*.bak.YYYYMMDD-HHMMSS`) alır ve atomik yazar.
@@ -370,7 +370,7 @@ def remove_codex_toml(
 
 
 # =============================================================================
-# Yapay Zekâ Uygulamaları Otomatik Tespiti, Kurulumu ve Kaldırması
+# Yapay Zeka Uygulamaları Otomatik Tespiti, Kurulumu ve Kaldırması
 # =============================================================================
 def _platform_flags(platform_name: Optional[str]) -> Tuple[bool, bool]:
     sys_name = (platform_name or platform.system()).lower()
@@ -386,7 +386,7 @@ def detect_ai_assistants(
     which_fn: Callable[[str], Optional[str]] = shutil.which,
 ) -> List[Dict[str, Any]]:
     """
-    Bilgisayarda yüklü yapay zekâ uygulamalarını tespit eder.
+    Bilgisayarda yüklü yapay zeka uygulamalarını tespit eder.
     Dönüş: her biri `id`, `label`, `detected`, `paths` içeren sözlük listesi.
     """
     home_dir = home if home is not None else pathlib.Path.home()
@@ -606,7 +606,7 @@ def configure_all_ai_assistants(
     which_fn: Callable[[str], Optional[str]] = shutil.which,
 ) -> List[Tuple[str, str, bool, str]]:
     """
-    Tespit edilen (veya `selected_clients` ile seçilen) yapay zekâ uygulamalarını yapılandırır.
+    Tespit edilen (veya `selected_clients` ile seçilen) yapay zeka uygulamalarını yapılandırır.
     Yüklü olmayan uygulamalar için gereksiz klasör/dosya oluşturmaz (explicit seçilmedikçe).
     Dönüş: [(asistan_adı, dosya_yolu, başarılı_mı, açıklama), ...]
     """
@@ -797,7 +797,7 @@ def uninstall_all_ai_assistants(
     which_fn: Callable[[str], Optional[str]] = shutil.which,
 ) -> List[Tuple[str, str, bool, str]]:
     """
-    Tüm desteklenen yapay zekâ uygulamalarından YALNIZCA JurisAtlas Türkiye (`tr-legal-mcp`
+    Tüm desteklenen yapay zeka uygulamalarından YALNIZCA JurisAtlas Türkiye (`tr-legal-mcp`
     ve eski `yargi-ve-mevzuat-mcp` / `yargi-mcp`) kayıtlarını zaman damgalı yedek alarak kaldırır.
     Kullanıcının diğer MCP sunucularına dokunmaz.
     """
@@ -1039,7 +1039,7 @@ def launch_gui(tr_dir: pathlib.Path, venv_python: str, *, dry_run: bool = False)
     ).pack(anchor="w", pady=(3, 0))
     ttk.Label(
         header,
-        text="24 Türk yargı, mevzuat ve düzenleyici kurum kaynağı (Yargıtay, Danıştay, AYM, UYAP Mevzuat, Resmî Gazete, KVKK, Rekabet, BDDK...)",
+        text="24 Türk yargı, mevzuat ve düzenleyici kurum kaynağı (Yargıtay, Danıştay, AYM, UYAP Mevzuat, Resmi Gazete, KVKK, Rekabet, BDDK...)",
         foreground="#444444",
     ).pack(anchor="w", pady=(2, 0))
 
@@ -1048,13 +1048,13 @@ def launch_gui(tr_dir: pathlib.Path, venv_python: str, *, dry_run: bool = False)
 
     tab_setup = ttk.Frame(notebook, padding=12)
     tab_prompts = ttk.Frame(notebook, padding=12)
-    notebook.add(tab_setup, text="  1. Kurulum & Yapay Zekâlar  ")
+    notebook.add(tab_setup, text="  1. Kurulum & Yapay Zekalar  ")
     notebook.add(tab_prompts, text="  2. İlk 60 Saniye (Hazır Sorular)  ")
 
-    # Sekme 1: Yapay Zekâ Seçimi (Otomatik Tespit)
+    # Sekme 1: Yapay Zeka Seçimi (Otomatik Tespit)
     ttk.Label(
         tab_setup,
-        text="Bilgisayarınızda tespit edilen yapay zekâ uygulamaları otomatik işaretlendi:",
+        text="Bilgisayarınızda tespit edilen yapay zeka uygulamaları otomatik işaretlendi:",
         font=("Segoe UI", 10, "bold") if sys.platform == "win32" else ("Helvetica", 10, "bold"),
     ).pack(anchor="w")
 
@@ -1093,7 +1093,7 @@ def launch_gui(tr_dir: pathlib.Path, venv_python: str, *, dry_run: bool = False)
     # Sekme 2: İlk 60 Saniye — Hazır Sorular
     ttk.Label(
         tab_prompts,
-        text="Kurulum bittikten sonra yapay zekâ uygulamanızı kapatıp yeniden açın ve bu sorulardan birini yapıştırın:",
+        text="Kurulum bittikten sonra yapay zeka uygulamanızı kapatıp yeniden açın ve bu sorulardan birini yapıştırın:",
         wraplength=690,
         font=("Segoe UI", 10, "bold") if sys.platform == "win32" else ("Helvetica", 10, "bold"),
     ).pack(anchor="w", pady=(0, 10))
@@ -1102,7 +1102,7 @@ def launch_gui(tr_dir: pathlib.Path, venv_python: str, *, dry_run: bool = False)
         root.clipboard_clear()
         root.clipboard_append(prompt_text)
         root.update()
-        messagebox.showinfo("Kopyalandı", f"'{title}' sorusu panoya kopyalandı.\nYapay zekâ sohbet penceresine yapıştırabilirsiniz.")
+        messagebox.showinfo("Kopyalandı", f"'{title}' sorusu panoya kopyalandı.\nYapay zeka sohbet penceresine yapıştırabilirsiniz.")
 
     for p_title, p_text in STARTER_PROMPTS:
         card = ttk.LabelFrame(tab_prompts, text=f"  {p_title}  ", padding=10)
@@ -1143,7 +1143,7 @@ def launch_gui(tr_dir: pathlib.Path, venv_python: str, *, dry_run: bool = False)
     def do_install() -> None:
         chosen = [cid for cid, var in client_vars.items() if var.get()]
         if not chosen:
-            messagebox.showwarning("Uygulama Seçilmedi", "Lütfen en az bir yapay zekâ uygulaması işaretleyin.")
+            messagebox.showwarning("Uygulama Seçilmedi", "Lütfen en az bir yapay zeka uygulaması işaretleyin.")
             return
 
         def _work(emit: Callable[[str], None]) -> Tuple[bool, str]:
@@ -1165,7 +1165,7 @@ def launch_gui(tr_dir: pathlib.Path, venv_python: str, *, dry_run: bool = False)
             prefix = "[DRY-RUN] " if dry_run else ""
             return ok_count > 0, (
                 f"{prefix}{ok_count}/{len(results)} yapılandırma güncellendi.\n\n"
-                "Yapay zekâ uygulamanızı tamamen kapatıp yeniden açın, ardından "
+                "Yapay zeka uygulamanızı tamamen kapatıp yeniden açın, ardından "
                 "'İlk 60 Saniye' sekmesindeki örnek soruları deneyin!"
             )
 
@@ -1190,7 +1190,7 @@ def launch_gui(tr_dir: pathlib.Path, venv_python: str, *, dry_run: bool = False)
     def do_uninstall() -> None:
         if not messagebox.askyesno(
             "Tek Tıkla Kaldır",
-            "JurisAtlas Türkiye (tr-legal-mcp) kayıtları tüm yapay zekâ uygulamalarınızdan kaldırılsın mı?\n\n"
+            "JurisAtlas Türkiye (tr-legal-mcp) kayıtları tüm yapay zeka uygulamalarınızdan kaldırılsın mı?\n\n"
             "• Diğer MCP sunucularınıza kesinlikle dokunulmaz.\n"
             "• Her dosyadan önce zaman damgalı yedek alınır.",
         ):
@@ -1200,7 +1200,7 @@ def launch_gui(tr_dir: pathlib.Path, venv_python: str, *, dry_run: bool = False)
             results = uninstall_all_ai_assistants(tr_dir, dry_run=dry_run)
             if not results:
                 emit("Kaldırılacak JurisAtlas Türkiye kaydı bulunamadı.")
-                return True, "Yapay zekâ ayarlarında aktif tr-legal-mcp kaydı bulunmadı."
+                return True, "Yapay zeka ayarlarında aktif tr-legal-mcp kaydı bulunmadı."
             for name, path, ok, msg in results:
                 tag = "[OK]  " if ok else "[ATLA]"
                 emit(f"{tag} {name}: {msg} ({path})")
@@ -1261,7 +1261,7 @@ def run_cli_setup(
     print("   [1] MCP sunucusu yükleme testi")
     server_ok = check_server_import(venv_python, tr_dir)
 
-    print("\n   [2] Yapay zekâ asistanları yapılandırılıyor")
+    print("\n   [2] Yapay zeka asistanları yapılandırılıyor")
     configured = configure_all_ai_assistants(
         venv_python,
         main_script,
@@ -1271,7 +1271,7 @@ def run_cli_setup(
         write_project_mcp=not skip_project_mcp,
     )
     if not configured:
-        print("      -> Desteklenen bir yapay zekâ asistanı bulunamadı.")
+        print("      -> Desteklenen bir yapay zeka asistanı bulunamadı.")
         print("         Asistanı kurduktan sonra bu kurulumu tekrar çalıştırmanız yeterli.")
     for name, path, ok, msg in configured:
         tag = "[OK]  " if ok else "[ATLA]"
@@ -1309,7 +1309,7 @@ def parse_args(argv: Optional[Sequence[str]] = None) -> argparse.Namespace:
     parser.add_argument("--python", dest="opt_python", help="Sanal ortam Python yolu")
     parser.add_argument("--gui", action="store_true", help="Görsel kurulum penceresini açar")
     parser.add_argument("--uninstall", action="store_true", help="JurisAtlas Türkiye kayıtlarını tüm AI uygulamalarından temizler")
-    parser.add_argument("--detect", action="store_true", help="Tespit edilen yapay zekâ uygulamalarını listeler")
+    parser.add_argument("--detect", action="store_true", help="Tespit edilen yapay zeka uygulamalarını listeler")
     parser.add_argument("--test-connection", action="store_true", help="Yalnızca sunucu yükleme ve canlı UYAP bağlantı testi yapar")
     parser.add_argument("--clients", help="Virgülle ayrılmış istemci kimlikleri (ör. claude_desktop,vscode,cursor,codex)")
     parser.add_argument("--dry-run", action="store_true", help="Hiçbir dosyayı değiştirmeden simülasyon çalıştırır")
@@ -1349,7 +1349,7 @@ def main(argv: Optional[Sequence[str]] = None) -> None:
         print(f"{APP_TITLE} — Tek Tıkla Kaldırma" + (" [DRY-RUN]" if args.dry_run else ""))
         cleaned = uninstall_all_ai_assistants(tr_dir, selected_clients=selected_clients, dry_run=args.dry_run)
         if not cleaned:
-            print("   -> Yapay zekâ ayarlarında aktif tr-legal-mcp kaydı bulunmadı.")
+            print("   -> Yapay zeka ayarlarında aktif tr-legal-mcp kaydı bulunmadı.")
         for name, path, ok, msg in cleaned:
             tag = "[OK]  " if ok else "[ATLA]"
             print(f"   -> {tag} {name:26} {msg:24} {path}")

@@ -46,7 +46,7 @@ Kurulumdan sonra `setup_helper.py` aracını doğrudan aşağıdaki modlarda ça
 | İşlem | Komut (Windows Örneği) |
 | :--- | :--- |
 | **Görsel Kurulum Penceresi (GUI)** | `python setup_helper.py --gui` |
-| **Kurulu Yapay Zekâları Listele** | `python setup_helper.py --detect` |
+| **Kurulu Yapay Zekaları Listele** | `python setup_helper.py --detect` |
 | **Bağlantı & Canlı UYAP Testi** | `python setup_helper.py --test-connection` |
 | **Simülasyon (Dosya Değiştirmeden)** | `python setup_helper.py --dry-run` |
 | **Tek Tıkla Kaldır (Uninstall)** | `python setup_helper.py --uninstall` |

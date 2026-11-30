@@ -2,32 +2,32 @@
 
 > [English Documentation](docs/README.en.md) · [Güvenlik ve Gizlilik (SECURITY.md)](SECURITY.md) · [Ayrıntılı Kurulum Rehberi](KURULUM_REHBERI.md) · [JurisAtlas Ana Sayfa (43 Hukuk Sistemi)](https://github.com/jurisatlas)
 
-**Yapay zekâ asistanınızı (Claude, Cursor, VS Code, Google Antigravity, Windsurf, LM Studio vb.) doğrudan Türkiye'nin resmî yargı kararlarına, UYAP Mevzuat'a, Resmî Gazete'ye ve 13 düzenleyici kurum arşivine bağlayın.**
+**Yapay zeka asistanınızı (Claude, Cursor, VS Code, Google Antigravity, Windsurf, LM Studio vb.) doğrudan Türkiye'nin resmi yargı kararlarına, UYAP Mevzuat'a, Resmi Gazete'ye ve 13 düzenleyici kurum arşivine bağlayın.**
 
-Tek bir ücretsiz kurulumla yapay zekânız artık uydurma karar numarası üretmek yerine doğrudan **Yargıtay, Danıştay, Anayasa Mahkemesi, İstinaf (BAM), UYAP Emsal, Uyuşmazlık Mahkemesi, Sayıştay, AİHM, UYAP Mevzuat, Resmî Gazete, KVKK, Rekabet Kurumu, KİK, BDDK, SPK, EPDK, BTK, GİB, HSK, KDK, TBB, Reklam Kurulu ve Sigorta Tahkim** resmî kayıtlarını tarayarak yanıt verir.
+Tek bir ücretsiz kurulumla yapay zekanız artık uydurma karar numarası üretmek yerine doğrudan **Yargıtay, Danıştay, Anayasa Mahkemesi, İstinaf (BAM), UYAP Emsal, Uyuşmazlık Mahkemesi, Sayıştay, AİHM, UYAP Mevzuat, Resmi Gazete, KVKK, Rekabet Kurumu, KİK, BDDK, SPK, EPDK, BTK, GİB, HSK, KDK, TBB, Reklam Kurulu ve Sigorta Tahkim** resmi kayıtlarını tarayarak yanıt verir.
 
 ---
 
 > [!IMPORTANT]
 > ### Bilgisayarımı Bozar mı? — Güven ve Gizlilik Özeti
 >
-> - **Salt Okunur (Read-Only):** Yalnızca kamuya açık resmî Türk devlet ve yargı portallarında okuma amaçlı arama yapar. Hiçbir sisteme veri göndermez veya kayıt değiştirmez.
+> - **Salt Okunur (Read-Only):** Yalnızca kamuya açık resmi Türk devlet ve yargı portallarında okuma amaçlı arama yapar. Hiçbir sisteme veri göndermez veya kayıt değiştirmez.
 > - **Kişisel Dosyalarınıza Asla Dokunmaz:** Word/UDF dilekçelerinizi, PDF'lerinizi, müvekkil klasörlerinizi, Masaüstü/Belgeler dizinlerinizi veya OneDrive/Google Drive dosyalarınızı **okumaz, taramaz, yüklemez**.
 > - **Bilgisayarınızda Yerel Çalışır:** Sorularınız üçüncü taraf bir JurisAtlas sunucusundan geçmez. Hesap açma, abonelik, telemetri veya API anahtarı gerekmez (**%100 Ücretsiz & MIT Açık Kaynak**).
-> - **Güvenli Ayar & Zaman Damgalı Yedek:** Yalnızca seçtiğiniz yapay zekâ uygulamasının ayar dosyasına tek bir kayıt ekler; her değişiklikten önce otomatik `*.bak.YYYYMMDD-HHMMSS` yedeği alır. Okunamayan ayar dosyalarına asla dokunmaz.
-> - **Tek Tıkla Kaldırılır:** İstediğiniz an tek tıkla veya tek komutla tüm yapay zekâ ayarlarınızdan iz bırakmadan kaldırabilirsiniz. Ayrıntılar: [`SECURITY.md`](SECURITY.md).
+> - **Güvenli Ayar & Zaman Damgalı Yedek:** Yalnızca seçtiğiniz yapay zeka uygulamasının ayar dosyasına tek bir kayıt ekler; her değişiklikten önce otomatik `*.bak.YYYYMMDD-HHMMSS` yedeği alır. Okunamayan ayar dosyalarına asla dokunmaz.
+> - **Tek Tıkla Kaldırılır:** İstediğiniz an tek tıkla veya tek komutla tüm yapay zeka ayarlarınızdan iz bırakmadan kaldırabilirsiniz. Ayrıntılar: [`SECURITY.md`](SECURITY.md).
 
 ---
 
 ## 3 Adımda Kolay Kurulum (Kod veya Terminal Bilmeden)
 
-### Seçenek A — Tek Dosyayı İndirip Çift Tıklama (Tüm Yapay Zekâlar — ZIP Ayıklama Gerekmez!)
+### Seçenek A — Tek Dosyayı İndirip Çift Tıklama (Tüm Yapay Zekalar — ZIP Ayıklama Gerekmez!)
 
-Sadece işletim sisteminize uygun **tek kurulum dosyasını** indirin ve çift tıklayın; bu tek dosya gerekli tüm bileşenleri GitHub üzerinden arka planda otomatik indirir, kalıcı klasöre kurar ve bilgisayarınızdaki yapay zekâ uygulamalarını otomatik yapılandırır:
+Sadece işletim sisteminize uygun **tek kurulum dosyasını** indirin ve çift tıklayın; bu tek dosya gerekli tüm bileşenleri GitHub üzerinden arka planda otomatik indirir, kalıcı klasöre kurar ve bilgisayarınızdaki yapay zeka uygulamalarını otomatik yapılandırır:
 
 - **Windows:** 👉 [**`Click_Here_To_Install_Windows.bat` İndir**](https://github.com/jurisatlas/tr-legal-mcp/releases/latest/download/Click_Here_To_Install_Windows.bat) *(veya isteğe bağlı [tam ZIP arşivi](https://github.com/jurisatlas/tr-legal-mcp/archive/refs/heads/main.zip))*
 - **macOS:** 👉 [**`Click_Here_To_Install_Mac.command` İndir**](https://github.com/jurisatlas/tr-legal-mcp/releases/latest/download/Click_Here_To_Install_Mac.command) *(sağ tık → **Aç**; veya isteğe bağlı [tam ZIP arşivi](https://github.com/jurisatlas/tr-legal-mcp/archive/refs/heads/main.zip))*
-- Kurulum tamamlandığında kullandığınız yapay zekâ uygulamasını **tamamen kapatıp yeniden açın** (Windows Claude: saat yanındaki simgeye sağ tık → *Quit*; macOS: `Cmd + Q`).
+- Kurulum tamamlandığında kullandığınız yapay zeka uygulamasını **tamamen kapatıp yeniden açın** (Windows Claude: saat yanındaki simgeye sağ tık → *Quit*; macOS: `Cmd + Q`).
 
 ### Seçenek B — Claude Desktop İçin Tek Tık Eklenti (`.mcpb`)
 
@@ -37,7 +37,7 @@ Sadece işletim sisteminize uygun **tek kurulum dosyasını** indirin ve çift t
 
 ### Seçenek C — MCP Bağlantısı / JSON ile Doğrudan Bağlama
 
-Yapay zekâ uygulamanızda (Cursor, VS Code, Claude Desktop, Windsurf, LM Studio vb.) kendi MCP ayarlarınızı elle yönetmek isterseniz, aşağıdaki **Geliştiriciler ve Hukuk Bürosu BT Ekipleri İçin** bölümündeki hazır `uvx` JSON/TOML bloğunu doğrudan kopyalayıp yapıştırabilirsiniz (Git kurulumu gerekmez; paket doğrudan GitHub arşiv bağlantısından çalışır). Ayrıca [JurisAtlas Kurulum Sihirbazı (`jurisatlas.github.io`)](https://jurisatlas.github.io) üzerinden tek tık Cursor / VS Code bağlantısı oluşturabilirsiniz.
+Yapay zeka uygulamanızda (Cursor, VS Code, Claude Desktop, Windsurf, LM Studio vb.) kendi MCP ayarlarınızı elle yönetmek isterseniz, aşağıdaki **Geliştiriciler ve Hukuk Bürosu BT Ekipleri İçin** bölümündeki hazır `uvx` JSON/TOML bloğunu doğrudan kopyalayıp yapıştırabilirsiniz (Git kurulumu gerekmez; paket doğrudan GitHub arşiv bağlantısından çalışır). Ayrıca [JurisAtlas Kurulum Sihirbazı (`jurisatlas.github.io`)](https://jurisatlas.github.io) üzerinden tek tık Cursor / VS Code bağlantısı oluşturabilirsiniz.
 
 <details>
 <summary><strong>Windows "Bilgisayarınızı korudu" (SmartScreen) veya macOS "Doğrulanamayan geliştirici" uyarısı çıkarsa ne yapmalıyım?</strong></summary>
@@ -53,7 +53,7 @@ Yapay zekâ uygulamanızda (Cursor, VS Code, Claude Desktop, Windsurf, LM Studio
 <details>
 <summary><strong>Tek Tıkla Kaldırma (Uninstall)</strong></summary>
 
-JurisAtlas Türkiye'yi istediğiniz zaman diğer yapay zekâ araçlarınıza hiç dokunmadan kaldırabilirsiniz:
+JurisAtlas Türkiye'yi istediğiniz zaman diğer yapay zeka araçlarınıza hiç dokunmadan kaldırabilirsiniz:
 
 - **Claude Desktop (`.mcpb`):** *Ayarlar → Eklentiler → JurisAtlas Türkiye → Kaldır (Uninstall)*.
 - **Görsel Kurulum Penceresi:** `setup_helper.py --gui` içindeki **"Tek Tıkla Kaldır (Uninstall)"** düğmesine tıklayın.
@@ -68,7 +68,7 @@ JurisAtlas Türkiye'yi istediğiniz zaman diğer yapay zekâ araçlarınıza hi�
 
 ## İlk 60 Saniye — Hemen Kopyalayıp Deneyebileceğiniz 3 Hukuki Soru
 
-Kurulumdan sonra yapay zekâ uygulamanızı kapatıp açın ve şu sorulardan birini doğrudan sohbet kutusuna yapıştırın:
+Kurulumdan sonra yapay zeka uygulamanızı kapatıp açın ve şu sorulardan birini doğrudan sohbet kutusuna yapıştırın:
 
 1. **Yargıtay & Türk Borçlar Kanunu (Kira Tespiti):**
    > `6098 sayılı Türk Borçlar Kanunu madde 344 kapsamındaki kira tespit davalarına ilişkin güncel Yargıtay Hukuk Genel Kurulu ve 3. Hukuk Dairesi emsal kararlarını bul, esas ve karar numaralarıyla özetle.`
@@ -81,21 +81,21 @@ Kurulumdan sonra yapay zekâ uygulamanızı kapatıp açın ve şu sorulardan bi
 
 ---
 
-## Kapsam: 3 Kademeli Türk Yargı Hiyerarşisi ve 24 Resmî Kurum (58 Araç)
+## Kapsam: 3 Kademeli Türk Yargı Hiyerarşisi ve 24 Resmi Kurum (58 Araç)
 
 ### Türkiye'nin 3 Kademeli Yargı Örgütü Kapsamı
 
-| Yargı Kademesi | Kapsanan Mahkemeler | Resmî Kaynak & Modüller |
+| Yargı Kademesi | Kapsanan Mahkemeler | Resmi Kaynak & Modüller |
 | :--- | :--- | :--- |
 | **1. Kademe — İlk Derece Mahkemeleri** | Asliye Hukuk, Sulh Hukuk, Asliye Ticaret, İş, Aile, Tüketici, İcra, Asliye Ceza, Ağır Ceza, İdare ve Vergi Mahkemeleri | UYAP Emsal (`emsal.uyap.gov.tr`), UYAP Bedesten (`bedesten.adalet.gov.tr`) |
 | **2. Kademe — İstinaf (Bölge Mahkemeleri)** | Bölge Adliye Mahkemeleri (**BAM** — Hukuk & Ceza Daireleri) ve Bölge İdare Mahkemeleri (**BİM**) | UYAP Bedesten Birleşik İçtihat & UYAP Emsal |
-| **3. Kademe — Yüksek Yargı & Anayasal / Uluslararası** | **Anayasa Mahkemesi** (Norm Denetimi & Bireysel Başvuru), **Yargıtay** (Daireler, HGK/CGK), **Danıştay** (Daireler, İDDK/VDDK), **Uyuşmazlık Mahkemesi**, **Sayıştay** ve **AİHM (HUDOC)** | Resmî Yargıtay, Danıştay, AYM, Uyuşmazlık, Sayıştay, HUDOC API'leri |
+| **3. Kademe — Yüksek Yargı & Anayasal / Uluslararası** | **Anayasa Mahkemesi** (Norm Denetimi & Bireysel Başvuru), **Yargıtay** (Daireler, HGK/CGK), **Danıştay** (Daireler, İDDK/VDDK), **Uyuşmazlık Mahkemesi**, **Sayıştay** ve **AİHM (HUDOC)** | Resmi Yargıtay, Danıştay, AYM, Uyuşmazlık, Sayıştay, HUDOC API'leri |
 
 ### 24 Türk Hukuk, Mevzuat ve Düzenleyici Kurum Modülü
 
-| Kategori | # | Kurum / Modül | Resmî Kaynak | Başlıca MCP Araçları |
+| Kategori | # | Kurum / Modül | Resmi Kaynak | Başlıca MCP Araçları |
 | :--- | :-: | :--- | :--- | :--- |
-| **Yargı & İçtihat (8)** | 1 | **Yargıtay** (`yargitay_mcp_module`) | `karararama.yargitay.gov.tr` | Bedesten & Resmî Yargıtay araması, daire/kurul filtreleme |
+| **Yargı & İçtihat (8)** | 1 | **Yargıtay** (`yargitay_mcp_module`) | `karararama.yargitay.gov.tr` | Bedesten & Resmi Yargıtay araması, daire/kurul filtreleme |
 | | 2 | **Danıştay** (`danistay_mcp_module`) | `karararama.danistay.gov.tr` | İdari yargı daireleri, İDDK/VDDK karar araması |
 | | 3 | **Anayasa Mahkemesi** (`anayasa_mcp_module`) | `kararlarbilgibankasi.anayasa.gov.tr` | `search_anayasa_unified`, `get_anayasa_document_unified` (Norm & Bireysel Başvuru) |
 | | 4 | **UYAP Emsal** (`emsal_mcp_module`) | `emsal.uyap.gov.tr` | `search_emsal_detailed_decisions`, `get_emsal_document_markdown` |
@@ -104,7 +104,7 @@ Kurulumdan sonra yapay zekâ uygulamanızı kapatıp açın ve şu sorulardan bi
 | | 7 | **Sayıştay** (`sayistay_mcp_module`) | `www.sayistay.gov.tr` | `search_sayistay_unified`, `get_sayistay_document_unified` (Genel Kurul, Temyiz, Daire) |
 | | 8 | **AİHM — Avrupa İnsan Hakları Mahkemesi** (`aihm_mcp_module`) | `hudoc.echr.coe.int` | `aihm_ictihat_ara`, `get_aihm_document` |
 | **Mevzuat & Gazete (2)** | 9 | **UYAP Mevzuat Bilgi Sistemi** (`mevzuat_mcp_module`) | `mevzuat.gov.tr` / `bedesten.adalet.gov.tr` | `mevzuat_ara`, `mevzuat_madde_agaci`, `mevzuat_madde_getir`, `get_mevzuat_document`, `mevzuat_icinde_ara` |
-| | 10 | **Resmî Gazete** (`resmigazete_mcp_module`) | `www.resmigazete.gov.tr` | `resmi_gazete_fihrist`, `resmi_gazete_madde_getir`, `resmi_gazete_ara` |
+| | 10 | **Resmi Gazete** (`resmigazete_mcp_module`) | `www.resmigazete.gov.tr` | `resmi_gazete_fihrist`, `resmi_gazete_madde_getir`, `resmi_gazete_ara` |
 | **Düzenleyici & Denetleyici Kurumlar (13)** | 11 | **Kamu İhale Kurumu (KİK / EKAP)** (`kik_mcp_module`) | `ekapv2.kik.gov.tr` | `search_kik_v2_decisions`, `get_kik_v2_document_markdown` |
 | | 12 | **Rekabet Kurumu** (`rekabet_mcp_module`) | `www.rekabet.gov.tr` | `search_rekabet_kurumu_decisions`, `get_rekabet_kurumu_document` |
 | | 13 | **KVKK (Kişisel Verileri Koruma Kurumu)** (`kvkk_mcp_module`) | `www.kvkk.gov.tr` | `search_kvkk_decisions`, `get_kvkk_document_markdown` |
@@ -112,7 +112,7 @@ Kurulumdan sonra yapay zekâ uygulamanızı kapatıp açın ve şu sorulardan bi
 | | 15 | **BTK** (`btk_mcp_module`) | `www.btk.gov.tr` | `search_btk_decisions`, `get_btk_document_markdown` |
 | | 16 | **EPDK** (`epdk_mcp_module`) | `epdk.gov.tr` | `search_epdk_decisions`, `get_epdk_document_markdown` |
 | | 17 | **GİB (Gelir İdaresi Başkanlığı Özelgeleri)** (`gib_mcp_module`) | `gib.gov.tr` | `search_gib_ozelge`, `get_gib_ozelge_document_markdown` |
-| | 18 | **HSK (Hâkimler ve Savcılar Kurulu)** (`hsk_mcp_module`) | `www.hsk.gov.tr` | `search_hsk_decisions`, `get_hsk_document_markdown` |
+| | 18 | **HSK (Hakimler ve Savcılar Kurulu)** (`hsk_mcp_module`) | `www.hsk.gov.tr` | `search_hsk_decisions`, `get_hsk_document_markdown` |
 | | 19 | **KDK (Kamu Denetçiliği Kurumu / Ombudsmanlık)** (`kdk_mcp_module`) | `kararlar.ombudsman.gov.tr` | `search_kdk_decisions`, `get_kdk_document_markdown` |
 | | 20 | **Reklam Kurulu (Ticaret Bakanlığı)** (`reklam_mcp_module`) | `ticaret.gov.tr` | `list_reklam_bultenleri`, `search_reklam_bulten_ici`, `get_reklam_bulteni_markdown` |
 | | 21 | **Sigorta Tahkim Komisyonu** (`sigorta_tahkim_mcp_module`) | `www.sigortatahkim.org` | `search_sigorta_tahkim_decisions`, `get_sigorta_tahkim_document_markdown`, `search_within_sigorta_tahkim_issue` |
@@ -124,7 +124,7 @@ Kurulumdan sonra yapay zekâ uygulamanızı kapatıp açın ve şu sorulardan bi
 
 ---
 
-## Desteklenen Yapay Zekâ Uygulamaları
+## Desteklenen Yapay Zeka Uygulamaları
 
 Kurulum yardımcısı yalnızca bilgisayarınızda tespit edilen uygulamaları otomatik yapılandırır:
 
@@ -147,7 +147,7 @@ Kurulum yardımcısı yalnızca bilgisayarınızda tespit edilen uygulamaları o
 
 ## Hukuki Uyarı
 
-JurisAtlas Türkiye (`tr-legal-mcp`) yalnızca bir **hukuki araştırma ve atıf doğrulama yardımcısıdır**. Hukuki mütalaa veya avukatlık hizmeti yerine geçmez. Resmî devlet portallarında geçici erişim kesintileri veya mevzuat güncelleme gecikmeleri yaşanabileceğinden, dava dilekçelerinde veya resmî görüşlerde kullanmadan önce karar ve kanun metinlerini birincil resmî kaynaklardan teyit etmeniz gerekir.
+JurisAtlas Türkiye (`tr-legal-mcp`) yalnızca bir **hukuki araştırma ve atıf doğrulama yardımcısıdır**. Hukuki mütalaa veya avukatlık hizmeti yerine geçmez. Resmi devlet portallarında geçici erişim kesintileri veya mevzuat güncelleme gecikmeleri yaşanabileceğinden, dava dilekçelerinde veya resmi görüşlerde kullanmadan önce karar ve kanun metinlerini birincil resmi kaynaklardan teyit etmeniz gerekir.
 
 ---
 

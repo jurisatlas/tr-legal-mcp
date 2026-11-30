@@ -1,6 +1,6 @@
 ---
 name: tr-legal-mcp-skill
-description: Official Türkiye (TR) legislation (UYAP Mevzuat & Resmî Gazete), 3-tier Turkish court case law, and 13 regulatory authority decision research skill (24 modules, 58 read-only tools).
+description: Official Türkiye (TR) legislation (UYAP Mevzuat & Resmi Gazete), 3-tier Turkish court case law, and 13 regulatory authority decision research skill (24 modules, 58 read-only tools).
 version: 2.0.0
 author: JurisAtlas
 license: MIT
