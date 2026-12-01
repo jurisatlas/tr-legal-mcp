@@ -130,7 +130,15 @@ class TestInstallerScriptsAndEncodings(unittest.TestCase):
             path = REPO_ROOT / rel
             raw = path.read_bytes()
             self.assertTrue(raw.startswith(b"\xef\xbb\xbf"), f"{rel} must have UTF-8 BOM for PowerShell 5.1")
+            self.assertFalse(
+                raw.startswith(b"\xef\xbb\xbf\xef\xbb\xbf"),
+                f"{rel} must NOT have a duplicate UTF-8 BOM (breaks Windows PowerShell 5.1 line 1 and param())",
+            )
             text = raw.decode("utf-8-sig")
+            self.assertFalse(
+                text.startswith("#!"),
+                f"{rel} must NOT start with Unix shebang '#!' on Windows PowerShell 5.1",
+            )
             self.assertIn("Tls12", text)
             self.assertIn("$ErrorActionPreference = 'Stop'", text)
 
@@ -532,6 +540,115 @@ class TestDocsAndMcpbBundle(unittest.TestCase):
         if dist_mcpb.is_file():
             dist_summary = mcpb_builder.validate_mcpb(dist_mcpb, expected_version="2.0.0")
             self.assertEqual(dist_summary["package_version"], "2.0.0")
+
+
+class TestRenewedYargitayOfficialApi(unittest.TestCase):
+    def test_renewed_yargitay_tools_registered_and_health_uses_new_host(self) -> None:
+        main_src = (REPO_ROOT / "mcp_server_main.py").read_text(encoding="utf-8")
+        tree = ast.parse(main_src, filename="mcp_server_main.py")
+        tools = {
+            node.name
+            for node in ast.walk(tree)
+            if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef))
+            and any(".tool" in ast.unparse(dec) for dec in node.decorator_list)
+        }
+        self.assertIn("search_yargitay_official", tools)
+        self.assertIn("get_yargitay_official_document_markdown", tools)
+        self.assertIn("https://karararama-services.yargitay.gov.tr/api/kararlar/index-stats", main_src)
+        self.assertNotIn("https://karararama.yargitay.gov.tr/aramalist", main_src)
+
+    def test_yargitay_official_client_mocked_search_and_doc(self) -> None:
+        import asyncio
+        from unittest import mock
+        if importlib.util.find_spec("httpx") is None or importlib.util.find_spec("pydantic") is None:
+            self.skipTest("httpx/pydantic not installed in bare system Python; verified via uv environment")
+        from yargitay_mcp_module.client import YargitayOfficialApiClient, _normalize_iso_date
+        from yargitay_mcp_module.models import YargitayDetailedSearchRequest
+
+        self.assertEqual(_normalize_iso_date("02.07.2026"), "2026-07-02")
+        self.assertEqual(_normalize_iso_date("2026-07-02"), "2026-07-02")
+
+        class _FakeResp:
+            def __init__(self, payload: dict | list) -> None:
+                self._payload = payload
+
+            def raise_for_status(self) -> None:
+                return None
+
+            def json(self):
+                return self._payload
+
+        async def _run() -> None:
+            client = YargitayOfficialApiClient()
+            try:
+                async def _fake_get(url: str, params=None):
+                    if url == "/api/daireler/all":
+                        return _FakeResp([{"id": "uuid-3hd", "title": "3. Hukuk Dairesi"}])
+                    if url == "/api/kararlar":
+                        pdict = dict(params or [])
+                        self.assertEqual(pdict.get("searchText"), "kira tespit")
+                        self.assertEqual(pdict.get("daireIds"), "uuid-3hd")
+                        self.assertEqual(pdict.get("kararTarihiMin"), "2025-01-01")
+                        self.assertEqual(pdict.get("sortOrder"), "tarih_desc")
+                        return _FakeResp(
+                            {
+                                "totalElements": 42,
+                                "content": [
+                                    {
+                                        "id": "11111111-2222-3333-4444-555555555555",
+                                        "daireAdi": "3. Hukuk Dairesi",
+                                        "dosyaYil": 2026,
+                                        "dosyaSira": 100,
+                                        "kararYil": 2026,
+                                        "kararSira": 200,
+                                        "kararTarihi": "2026-07-02",
+                                        "mahkemeAdi": "Ankara BAM 3. HD",
+                                        "ustKararTuruTitle": "BOZMA",
+                                        "davaTuruTitle": "Kira",
+                                        "snippet": "<em>kira</em> <em>tespit</em> karari",
+                                    }
+                                ],
+                            }
+                        )
+                    if url == "/api/kararlar/karar/11111111-2222-3333-4444-555555555555":
+                        return _FakeResp(
+                            {
+                                "id": "11111111-2222-3333-4444-555555555555",
+                                "daireAdi": "3. Hukuk Dairesi",
+                                "dosyaYil": 2026,
+                                "dosyaSira": 100,
+                                "kararYil": 2026,
+                                "kararSira": 200,
+                                "kararTarihi": "2026-07-02",
+                                "ustKararTuruTitle": "BOZMA",
+                                "kvtcontent": "<html><body><p>Kira tespit davasinda hakkaniyet indirimi.</p></body></html>",
+                            }
+                        )
+                    raise AssertionError(f"Unexpected URL: {url}")
+
+                with mock.patch.object(client.http_client, "get", side_effect=_fake_get):
+                    res = await client.search_detailed_decisions(
+                        YargitayDetailedSearchRequest(
+                            arananKelime="kira tespit",
+                            birimYrgKurulDaire="3. Hukuk Dairesi",
+                            baslangicTarihi="01.01.2025",
+                        )
+                    )
+                    self.assertEqual(res.data.recordsTotal, 42)
+                    self.assertEqual(len(res.data.data), 1)
+                    entry = res.data.data[0]
+                    self.assertEqual(entry.esasNo, "2026/100")
+                    self.assertEqual(entry.ustKararTuru, "BOZMA")
+                    self.assertEqual(entry.snippet, "kira tespit karari")
+                    self.assertIn("karararama.yargitay.gov.tr/kararlar/", str(entry.document_url))
+
+                    doc = await client.get_decision_document_as_markdown(entry.id)
+                    self.assertIn("hakkaniyet indirimi", doc.markdown_content or "")
+                    self.assertEqual(doc.ustKararTuru, "BOZMA")
+            finally:
+                await client.close_client_session()
+
+        asyncio.run(_run())
 
 
 if __name__ == "__main__":

@@ -268,6 +268,13 @@ def create_app():
 
 # --- Module Imports ---
 from yargitay_mcp_module.client import YargitayOfficialApiClient
+from yargitay_mcp_module.models import (
+    YargitayBirimEnum,
+    YargitayDetailedSearchRequest,
+    CleanYargitayDecisionEntry,
+    CompactYargitaySearchResult,
+    YargitayDocumentMarkdown,
+)
 from bedesten_mcp_module.client import BedestenApiClient, BedestenRateLimited
 from bedesten_mcp_module.models import (
     BedestenSearchRequest, BedestenSearchData,
@@ -608,6 +615,102 @@ async def get_yargitay_document_markdown(id: str) -> YargitayDocumentMarkdown:
         logger.exception(f"Error in tool 'get_yargitay_document_markdown'.")
         raise
 """
+
+
+@app.tool(
+    description=(
+        "Use this when searching Yargıtay (Turkish Court of Cassation) decisions directly on the renewed "
+        "official Yargıtay REST API (karararama-services.yargitay.gov.tr, 9.96M+ decisions). "
+        "Supports keyword search, chamber filtering, Esas/Karar year and number ranges, date range, "
+        "and returns BOZMA/ONAMA outcome types, case subjects, snippets, and official karararama.yargitay.gov.tr URLs."
+    ),
+    annotations={
+        "readOnlyHint": True,
+        "openWorldHint": True,
+        "idempotentHint": True,
+    },
+)
+async def search_yargitay_official(
+    arananKelime: str = Field("", description="Turkish search keywords (min 3 chars unless filtering by esas/karar/chamber)."),
+    birimYrgKurulDaire: YargitayBirimEnum = Field("ALL", description="Chamber filter (ALL or specific chamber like '3. Hukuk Dairesi', 'Hukuk Genel Kurulu')."),
+    esasYil: str = Field("", description="Case year (YYYY), e.g. '2026'."),
+    esasIlkSiraNo: str = Field("", description="Start case sequence number."),
+    esasSonSiraNo: str = Field("", description="End case sequence number."),
+    kararYil: str = Field("", description="Decision year (YYYY), e.g. '2026'."),
+    kararIlkSiraNo: str = Field("", description="Start decision sequence number."),
+    kararSonSiraNo: str = Field("", description="End decision sequence number."),
+    baslangicTarihi: str = Field("", description="Start decision date (YYYY-MM-DD or DD.MM.YYYY)."),
+    bitisTarihi: str = Field("", description="End decision date (YYYY-MM-DD or DD.MM.YYYY)."),
+    sortOrder: Literal["tarih_desc", "relevance"] = Field("tarih_desc", description="Sort order: 'tarih_desc' (newest first) or 'relevance'."),
+    pageSize: int = Field(10, ge=1, le=50, description="Number of results per page (1-50)."),
+    pageNumber: int = Field(1, ge=1, description="Page number (1-indexed)."),
+) -> CompactYargitaySearchResult:
+    """Search the renewed official Yargıtay REST API (9.96M+ decisions)."""
+    search_query = YargitayDetailedSearchRequest(
+        arananKelime=arananKelime,
+        birimYrgKurulDaire="" if birimYrgKurulDaire == "ALL" else birimYrgKurulDaire,
+        esasYil=esasYil,
+        esasIlkSiraNo=esasIlkSiraNo,
+        esasSonSiraNo=esasSonSiraNo,
+        kararYil=kararYil,
+        kararIlkSiraNo=kararIlkSiraNo,
+        kararSonSiraNo=kararSonSiraNo,
+        baslangicTarihi=baslangicTarihi,
+        bitisTarihi=bitisTarihi,
+        sortOrder=sortOrder,
+        pageSize=pageSize,
+        pageNumber=pageNumber,
+    )
+    logger.info("Tool 'search_yargitay_official' called: %s", search_query.model_dump(exclude_none=True))
+    api_response = await yargitay_client_instance.search_detailed_decisions(search_query)
+    if api_response and api_response.data and api_response.data.data:
+        clean_decisions = [
+            CleanYargitayDecisionEntry(
+                id=d.id,
+                daire=d.daire,
+                esasNo=d.esasNo,
+                kararNo=d.kararNo,
+                kararTarihi=d.kararTarihi,
+                mahkemeAdi=d.mahkemeAdi,
+                ustKararTuru=d.ustKararTuru,
+                davaTuru=d.davaTuru,
+                snippet=d.snippet,
+                document_url=d.document_url,
+            )
+            for d in api_response.data.data
+        ]
+        return CompactYargitaySearchResult(
+            decisions=clean_decisions,
+            total_records=api_response.data.recordsTotal,
+            requested_page=search_query.pageNumber,
+            page_size=search_query.pageSize,
+        )
+    return CompactYargitaySearchResult(
+        decisions=[],
+        total_records=0,
+        requested_page=search_query.pageNumber,
+        page_size=search_query.pageSize,
+    )
+
+
+@app.tool(
+    description=(
+        "Use this when retrieving the full text of a Yargıtay decision returned by search_yargitay_official "
+        "(UUID format). Returns clean Markdown text, chamber/case metadata, and official karararama.yargitay.gov.tr URL."
+    ),
+    annotations={
+        "readOnlyHint": True,
+        "idempotentHint": True,
+    },
+)
+async def get_yargitay_official_document_markdown(
+    id: str = Field(..., description="Decision UUID from search_yargitay_official results."),
+) -> YargitayDocumentMarkdown:
+    """Retrieve a Yargıtay decision full text in Markdown from karararama-services.yargitay.gov.tr."""
+    logger.info("Tool 'get_yargitay_official_document_markdown' called for ID: %s", id)
+    if not id or not id.strip():
+        raise ValueError("Document ID must be a non-empty UUID string.")
+    return await yargitay_client_instance.get_decision_document_as_markdown(id)
 
 # --- MCP Tools for Danistay ---
 """
@@ -2588,65 +2691,50 @@ async def check_government_servers_health() -> Dict[str, Any]:
     
     health_results = {}
     
-    # Check Yargıtay server
+    # Check Yargıtay Official REST API (karararama-services.yargitay.gov.tr)
     try:
-        yargitay_payload = {
-            "data": {
-                "aranan": "karar",
-                "arananKelime": "karar", 
-                "pageSize": 10,
-                "pageNumber": 1
-            }
-        }
-        
         async with httpx.AsyncClient(
             headers={
-                "Accept": "*/*",
+                "Accept": "application/json, text/plain, */*",
                 "Accept-Language": "tr-TR,tr;q=0.9,en-US;q=0.8,en;q=0.7",
-                "Connection": "keep-alive",
-                "Content-Type": "application/json; charset=UTF-8",
                 "Origin": "https://karararama.yargitay.gov.tr",
                 "Referer": "https://karararama.yargitay.gov.tr/",
-                "Sec-Fetch-Dest": "empty",
-                "Sec-Fetch-Mode": "cors", 
-                "Sec-Fetch-Site": "same-origin",
-                "User-Agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/138.0.0.0 Safari/537.36",
-                "X-Requested-With": "XMLHttpRequest"
+                "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36",
             },
             timeout=30.0,
-            verify=False
+            verify=False,
         ) as client:
-            response = await client.post(
-                "https://karararama.yargitay.gov.tr/aramalist",
-                json=yargitay_payload
+            response = await client.get(
+                "https://karararama-services.yargitay.gov.tr/api/kararlar/index-stats"
             )
-        
+
         if response.status_code == 200:
             response_data = response.json()
-            records_total = response_data.get("data", {}).get("recordsTotal", 0)
-            
-            if records_total > 0:
+            total_count = response_data.get("totalCount", 0) if isinstance(response_data, dict) else 0
+
+            if total_count > 0:
                 health_results["yargitay"] = {
                     "status": "healthy",
-                    "response_time_ms": response.elapsed.total_seconds() * 1000
+                    "total_decisions": total_count,
+                    "response_time_ms": response.elapsed.total_seconds() * 1000,
                 }
             else:
                 health_results["yargitay"] = {
-                    "status": "unhealthy", 
-                    "reason": "recordsTotal is 0 or missing",
-                    "response_time_ms": response.elapsed.total_seconds() * 1000
+                    "status": "unhealthy",
+                    "reason": "totalCount is 0 or missing",
+                    "response_time_ms": response.elapsed.total_seconds() * 1000,
                 }
         else:
             health_results["yargitay"] = {
-                "status": "unhealthy", 
+                "status": "unhealthy",
                 "reason": f"HTTP {response.status_code}",
-                "response_time_ms": response.elapsed.total_seconds() * 1000
+                "response_time_ms": response.elapsed.total_seconds() * 1000,
             }
-        
+
     except Exception as e:
         health_results["yargitay"] = {
             "status": "unhealthy",
-            "reason": f"Connection error: {str(e)}"
+            "reason": f"Connection error: {str(e)}",
         }
     
     # Check Bedesten API server

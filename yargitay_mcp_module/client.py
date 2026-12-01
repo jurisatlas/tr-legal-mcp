@@ -1,183 +1,318 @@
 # yargitay_mcp_module/client.py
 
 import asyncio
-import httpx
-from bs4 import BeautifulSoup # Still needed for pre-processing HTML before markitdown
-from typing import Dict, Any, List, Optional
-import logging
 import html
-import re
 import io
+import logging
+import re
+from typing import Any, Dict, List, Optional
+from urllib.parse import quote
+
+import httpx
+from bs4 import BeautifulSoup
 from markitdown import MarkItDown
 
 from .models import (
-    YargitayDetailedSearchRequest,
-    YargitayApiSearchResponse,      
     YargitayApiDecisionEntry,
-    YargitayDocumentMarkdown,     
-    CompactYargitaySearchResult 
+    YargitayApiResponseInnerData,
+    YargitayApiSearchResponse,
+    YargitayDetailedSearchRequest,
+    YargitayDocumentMarkdown,
 )
 
 logger = logging.getLogger(__name__)
-# Basic logging configuration if no handlers are configured
 if not logger.hasHandlers():
-    logging.basicConfig(level=logging.INFO, format='%(asctime)s - %(name)s - %(levelname)s - %(message)s')
+    logging.basicConfig(level=logging.INFO, format="%(asctime)s - %(name)s - %(levelname)s - %(message)s")
+
+
+def _normalize_turkish_key(text: str) -> str:
+    """Case-insensitive Turkish normalization for chamber name matching."""
+    folded = (
+        text.replace("İ", "i")
+        .replace("I", "ı")
+        .replace("Ş", "ş")
+        .replace("Ğ", "ğ")
+        .replace("Ü", "ü")
+        .replace("Ö", "ö")
+        .replace("Ç", "ç")
+        .lower()
+    )
+    return re.sub(r"\s+", " ", folded).strip()
+
+
+def _normalize_iso_date(raw: Optional[str]) -> Optional[str]:
+    """Convert DD.MM.YYYY or YYYY-MM-DD strings into YYYY-MM-DD expected by /api/kararlar."""
+    if not raw:
+        return None
+    s = raw.strip()
+    if not s:
+        return None
+    if re.fullmatch(r"\d{4}-\d{2}-\d{2}", s):
+        return s
+    m = re.fullmatch(r"(\d{1,2})\.(\d{1,2})\.(\d{4})", s)
+    if m:
+        day, month, year = int(m.group(1)), int(m.group(2)), int(m.group(3))
+        return f"{year:04d}-{month:02d}-{day:02d}"
+    return None
+
+
+def _parse_optional_int(raw: Optional[str]) -> Optional[int]:
+    if not raw:
+        return None
+    s = str(raw).strip()
+    return int(s) if s.isdigit() else None
+
+
+def _clean_snippet(raw_snippet: Optional[str]) -> Optional[str]:
+    if not raw_snippet:
+        return None
+    cleaned = re.sub(r"</?em>", "", raw_snippet)
+    cleaned = re.sub(r"<[^>]+>", "", cleaned)
+    cleaned = html.unescape(cleaned)
+    cleaned = re.sub(r"\s+", " ", cleaned).strip()
+    return cleaned[:400] if cleaned else None
+
 
 class YargitayOfficialApiClient:
     """
-    API Client for Yargitay's official decision search system.
-    Targets the detailed search endpoint (e.g., /aramadetaylist) based on user-provided payload.
+    Official REST API client for the renewed Yargitay decision search platform.
+    Backend API: https://karararama-services.yargitay.gov.tr
+    Public Web:  https://karararama.yargitay.gov.tr
     """
-    BASE_URL = "https://karararama.yargitay.gov.tr"
-    # The form action was "/detayliArama". This often maps to an API endpoint like "/aramadetaylist".
-    # This should be confirmed with the actual API.
-    DETAILED_SEARCH_ENDPOINT = "/aramadetaylist" 
-    DOCUMENT_ENDPOINT = "/getDokuman"
 
-    def __init__(self, request_timeout: float = 60.0):
+    BASE_URL = "https://karararama-services.yargitay.gov.tr"
+    PORTAL_BASE_URL = "https://karararama.yargitay.gov.tr"
+    SEARCH_ENDPOINT = "/api/kararlar"
+    DOCUMENT_ENDPOINT = "/api/kararlar/karar"
+    INDEX_STATS_ENDPOINT = "/api/kararlar/index-stats"
+    CHAMBERS_ENDPOINT = "/api/daireler/all"
+
+    def __init__(self, request_timeout: float = 45.0):
         self.http_client = httpx.AsyncClient(
             base_url=self.BASE_URL,
             headers={
-                "Content-Type": "application/json; charset=UTF-8",
                 "Accept": "application/json, text/plain, */*",
-                "X-Requested-With": "XMLHttpRequest",
-                "X-KL-KIS-Ajax-Request": "Ajax_Request", # Seen in a Yargitay client example
-                "Referer": f"{self.BASE_URL}/" # Some APIs might check referer
+                "Accept-Language": "tr-TR,tr;q=0.9,en-US;q=0.8,en;q=0.7",
+                "Origin": self.PORTAL_BASE_URL,
+                "Referer": f"{self.PORTAL_BASE_URL}/",
+                "User-Agent": (
+                    "Mozilla/5.0 (Windows NT 10.0; Win64; x64) "
+                    "AppleWebKit/537.36 (KHTML, like Gecko) "
+                    "Chrome/131.0.0.0 Safari/537.36"
+                ),
             },
             timeout=request_timeout,
-            verify=False # SSL verification disabled as per original user code - use with caution
+            verify=False,
         )
+        self._chambers_cache: Optional[Dict[str, str]] = None
+
+    async def get_index_stats(self) -> Dict[str, Any]:
+        """Return total indexed decision count from /api/kararlar/index-stats."""
+        response = await self.http_client.get(self.INDEX_STATS_ENDPOINT)
+        response.raise_for_status()
+        data = response.json()
+        return data if isinstance(data, dict) else {}
+
+    async def get_chambers_map(self) -> Dict[str, str]:
+        """Fetch and cache normalized chamber title -> UUID mapping from /api/daireler/all."""
+        if self._chambers_cache is not None:
+            return self._chambers_cache
+        response = await self.http_client.get(self.CHAMBERS_ENDPOINT)
+        response.raise_for_status()
+        raw_list = response.json()
+        mapping: Dict[str, str] = {}
+        if isinstance(raw_list, list):
+            for entry in raw_list:
+                if isinstance(entry, dict) and entry.get("id") and entry.get("title"):
+                    mapping[_normalize_turkish_key(str(entry["title"]))] = str(entry["id"])
+        self._chambers_cache = mapping
+        return mapping
+
+    async def _resolve_daire_ids(self, chamber_name: Optional[str]) -> List[str]:
+        if not chamber_name:
+            return []
+        cleaned = chamber_name.strip()
+        if not cleaned or cleaned.upper() == "ALL":
+            return []
+        # If caller already supplied a UUID directly
+        if re.fullmatch(r"[0-9a-fA-F-]{36}", cleaned):
+            return [cleaned]
+        chambers = await self.get_chambers_map()
+        norm = _normalize_turkish_key(cleaned)
+        if norm in chambers:
+            return [chambers[norm]]
+        # Fallback substring match if unambiguous
+        matches = [cid for title, cid in chambers.items() if norm in title]
+        return matches[:3]
 
     async def search_detailed_decisions(
-        self, 
-        search_params: YargitayDetailedSearchRequest
+        self,
+        search_params: YargitayDetailedSearchRequest,
     ) -> YargitayApiSearchResponse:
         """
-        Performs a detailed search for decisions in Yargitay
-        using the structured search_params.
+        Search Yargitay's official 9.96M+ decision index via GET /api/kararlar.
         """
-        # Create the main payload structure with the 'data' key
-        request_payload = {"data": search_params.model_dump(exclude_none=True, by_alias=True)}
-        
-        logger.info(f"YargitayOfficialApiClient: Performing detailed search with payload: {request_payload}")
+        params: List[tuple[str, Any]] = [
+            ("page", max(0, search_params.pageNumber - 1)),
+            ("size", max(1, min(50, search_params.pageSize))),
+        ]
 
-        try:
-            response = await self.http_client.post(self.DETAILED_SEARCH_ENDPOINT, json=request_payload)
-            response.raise_for_status() # Raise an exception for HTTP 4xx or 5xx status codes
-            response_json_data = response.json()
-            
-            logger.debug(f"YargitayOfficialApiClient: Raw API response: {response_json_data}")
-            
-            # Handle None or empty data response from API
-            if response_json_data is None:
-                logger.warning("YargitayOfficialApiClient: API returned None response")
-                response_json_data = {"data": {"data": [], "recordsTotal": 0, "recordsFiltered": 0}}
-            elif not isinstance(response_json_data, dict):
-                logger.warning(f"YargitayOfficialApiClient: API returned unexpected response type: {type(response_json_data)}")
-                response_json_data = {"data": {"data": [], "recordsTotal": 0, "recordsFiltered": 0}}
-            elif response_json_data.get("data") is None:
-                logger.warning("YargitayOfficialApiClient: API response data field is None")
-                response_json_data["data"] = {"data": [], "recordsTotal": 0, "recordsFiltered": 0}
-            
-            # Validate and parse the response using Pydantic models
-            api_response = YargitayApiSearchResponse(**response_json_data)
+        search_text = (search_params.arananKelime or "").strip()
+        if search_text:
+            params.append(("searchText", search_text))
 
-            # Populate the document_url for each decision entry
-            if api_response.data and api_response.data.data:
-                for decision_item in api_response.data.data:
-                    decision_item.document_url = f"{self.BASE_URL}{self.DOCUMENT_ENDPOINT}?id={decision_item.id}"
-            
-            return api_response
+        sort_order = (search_params.sortOrder or "tarih_desc").strip()
+        if sort_order and sort_order != "relevance":
+            params.append(("sortOrder", sort_order))
 
-        except httpx.RequestError as e:
-            logger.error(f"YargitayOfficialApiClient: HTTP request error during detailed search: {e}")
-            raise # Re-raise to be handled by the calling MCP tool
-        except Exception as e: # Catches Pydantic ValidationErrors as well
-            logger.error(f"YargitayOfficialApiClient: Error processing or validating detailed search response: {e}")
-            raise
+        daire_ids = await self._resolve_daire_ids(search_params.birimYrgKurulDaire)
+        for cid in daire_ids:
+            params.append(("daireIds", cid))
+
+        esas_yil = _parse_optional_int(search_params.esasYil)
+        if esas_yil is not None:
+            params.append(("esasYilMin", esas_yil))
+            params.append(("esasYilMax", esas_yil))
+
+        esas_min = _parse_optional_int(search_params.esasIlkSiraNo)
+        esas_max = _parse_optional_int(search_params.esasSonSiraNo)
+        if esas_min is not None:
+            params.append(("esasSiraMin", esas_min))
+        if esas_max is not None:
+            params.append(("esasSiraMax", esas_max))
+
+        karar_yil = _parse_optional_int(search_params.kararYil)
+        if karar_yil is not None:
+            params.append(("kararYilMin", karar_yil))
+            params.append(("kararYilMax", karar_yil))
+
+        karar_min = _parse_optional_int(search_params.kararIlkSiraNo)
+        karar_max = _parse_optional_int(search_params.kararSonSiraNo)
+        if karar_min is not None:
+            params.append(("kararSiraMin", karar_min))
+        if karar_max is not None:
+            params.append(("kararSiraMax", karar_max))
+
+        start_iso = _normalize_iso_date(search_params.baslangicTarihi)
+        end_iso = _normalize_iso_date(search_params.bitisTarihi)
+        if start_iso:
+            params.append(("kararTarihiMin", start_iso))
+        if end_iso:
+            params.append(("kararTarihiMax", end_iso))
+
+        logger.info("YargitayOfficialApiClient: GET %s params=%s", self.SEARCH_ENDPOINT, params)
+        response = await self.http_client.get(self.SEARCH_ENDPOINT, params=params)
+        response.raise_for_status()
+        payload = response.json()
+
+        if not isinstance(payload, dict):
+            return YargitayApiSearchResponse(data=YargitayApiResponseInnerData())
+
+        raw_items = payload.get("content") or []
+        total_elements = int(payload.get("totalElements") or 0)
+        entries: List[YargitayApiDecisionEntry] = []
+
+        for item in raw_items:
+            if not isinstance(item, dict) or not item.get("id"):
+                continue
+            item_id = str(item["id"])
+            dosya_yil = item.get("dosyaYil")
+            dosya_sira = item.get("dosyaSira")
+            karar_yil_val = item.get("kararYil")
+            karar_sira_val = item.get("kararSira")
+            esas_no = f"{dosya_yil}/{dosya_sira}" if dosya_yil and dosya_sira else None
+            karar_no = f"{karar_yil_val}/{karar_sira_val}" if karar_yil_val and karar_sira_val else None
+
+            entries.append(
+                YargitayApiDecisionEntry(
+                    id=item_id,
+                    daire=item.get("daireAdi"),
+                    esasNo=esas_no,
+                    kararNo=karar_no,
+                    kararTarihi=item.get("kararTarihi"),
+                    mahkemeAdi=item.get("mahkemeAdi"),
+                    ilTitle=item.get("ilTitle"),
+                    ustKararTuru=item.get("ustKararTuruTitle"),
+                    davaTuru=item.get("davaTuruTitle"),
+                    snippet=_clean_snippet(item.get("snippet")),
+                    document_url=f"{self.PORTAL_BASE_URL}/kararlar/{quote(item_id, safe='')}",
+                )
+            )
+
+        return YargitayApiSearchResponse(
+            data=YargitayApiResponseInnerData(
+                data=entries,
+                recordsTotal=total_elements,
+                recordsFiltered=total_elements,
+            )
+        )
 
     def _convert_html_to_markdown(self, html_from_api_data_field: str) -> Optional[str]:
-        """
-        Takes raw HTML string (from Yargitay API 'data' field for a document),
-        pre-processes it, and converts it to Markdown using MarkItDown.
-        Returns only the Markdown string or None if conversion fails.
-        """
+        """Convert kvtcontent HTML from /api/kararlar/karar/{id} into clean Markdown."""
         if not html_from_api_data_field:
             return None
 
-        # Pre-process HTML: unescape entities and fix common escaped sequences
-        # Based on user's original fix_html_content
         processed_html = html.unescape(html_from_api_data_field)
         processed_html = processed_html.replace('\\"', '"')
-        processed_html = processed_html.replace('\\r\\n', '\n')
-        processed_html = processed_html.replace('\\n', '\n')
-        processed_html = processed_html.replace('\\t', '\t')
-        
-        # MarkItDown often works best with a full HTML document structure.
-        # The Yargitay /getDokuman response already provides a full <html>...</html> string.
-        # If it were just a fragment, we might wrap it like:
-        # html_to_convert = f"<html><head><meta charset=\"UTF-8\"></head><body>{processed_html}</body></html>"
-        # But since it's already a full HTML string in "data":
-        html_to_convert = processed_html
+        processed_html = processed_html.replace("\\r\\n", "\n")
+        processed_html = processed_html.replace("\\n", "\n")
+        processed_html = processed_html.replace("\\t", "\t")
 
-        markdown_output = None
         try:
-            # Convert HTML string to bytes and create BytesIO stream
-            html_bytes = html_to_convert.encode('utf-8')
-            html_stream = io.BytesIO(html_bytes)
-            
-            # Pass BytesIO stream to MarkItDown to avoid temp file creation
+            html_stream = io.BytesIO(processed_html.encode("utf-8"))
             md_converter = MarkItDown()
             conversion_result = md_converter.convert(html_stream)
-            markdown_output = conversion_result.text_content
-            
-            logger.info("Successfully converted HTML to Markdown.")
-
+            if conversion_result and conversion_result.text_content:
+                return conversion_result.text_content
         except Exception as e:
-            logger.error(f"Error during MarkItDown HTML to Markdown conversion: {e}")
-        
-        return markdown_output
-
-    async def get_decision_document_as_markdown(self, id: str) -> YargitayDocumentMarkdown:
-        """
-        Retrieves a specific Yargitay decision by its ID and returns its content
-        as Markdown.
-        Based on user-provided /getDokuman response structure.
-        """
-        document_api_url = f"{self.DOCUMENT_ENDPOINT}?id={id}"
-        source_url = f"{self.BASE_URL}{document_api_url}" # The original URL of the document
-        logger.info(f"YargitayOfficialApiClient: Fetching document for Markdown conversion (ID: {id})")
+            logger.warning("MarkItDown conversion failed, falling back to BeautifulSoup: %s", e)
 
         try:
-            response = await self.http_client.get(document_api_url)
-            response.raise_for_status()
-            
-            # Expecting JSON response with HTML content in the 'data' field
-            response_json = response.json()
-            html_content_from_api = response_json.get("data")
+            soup = BeautifulSoup(processed_html, "html.parser")
+            return soup.get_text("\n", strip=True)
+        except Exception as e:
+            logger.error("Fallback HTML text extraction failed: %s", e)
+            return None
 
-            if not isinstance(html_content_from_api, str):
-                logger.error(f"YargitayOfficialApiClient: 'data' field in API response is not a string or not found (ID: {id}).")
-                raise ValueError("Expected HTML content not found in API response's 'data' field.")
+    async def get_decision_document_as_markdown(self, id: str) -> YargitayDocumentMarkdown:
+        """Retrieve a Yargitay decision by UUID via GET /api/kararlar/karar/{id}."""
+        clean_id = id.strip()
+        api_path = f"{self.DOCUMENT_ENDPOINT}/{quote(clean_id, safe='')}"
+        source_url = f"{self.PORTAL_BASE_URL}/kararlar/{quote(clean_id, safe='')}"
+        logger.info("YargitayOfficialApiClient: Fetching decision document (ID: %s)", clean_id)
 
-            markdown_content = await asyncio.to_thread(self._convert_html_to_markdown, html_content_from_api)
+        response = await self.http_client.get(api_path)
+        response.raise_for_status()
+        payload = response.json()
 
-            return YargitayDocumentMarkdown(
-                id=id,
-                markdown_content=markdown_content,
-                source_url=source_url
-            )
-        except httpx.RequestError as e:
-            logger.error(f"YargitayOfficialApiClient: HTTP error fetching document for Markdown (ID: {id}): {e}")
-            raise
-        except ValueError as e: # For JSON parsing errors or missing 'data' field
-             logger.error(f"YargitayOfficialApiClient: Error processing document response for Markdown (ID: {id}): {e}")
-             raise
-        except Exception as e: # For other unexpected errors
-            logger.error(f"YargitayOfficialApiClient: General error fetching/processing document for Markdown (ID: {id}): {e}")
-            raise
+        if not isinstance(payload, dict):
+            raise ValueError("Unexpected non-JSON-object response from Yargitay decision endpoint.")
+
+        html_content = payload.get("kvtcontent") or payload.get("data")
+        if not isinstance(html_content, str) or not html_content.strip():
+            raise ValueError(f"Decision text ('kvtcontent') not found in response for ID: {clean_id}")
+
+        markdown_content = await asyncio.to_thread(self._convert_html_to_markdown, html_content)
+
+        dosya_yil = payload.get("dosyaYil")
+        dosya_sira = payload.get("dosyaSira")
+        karar_yil = payload.get("kararYil")
+        karar_sira = payload.get("kararSira")
+
+        return YargitayDocumentMarkdown(
+            id=clean_id,
+            markdown_content=markdown_content,
+            source_url=source_url,
+            daire=payload.get("daireAdi"),
+            esasNo=f"{dosya_yil}/{dosya_sira}" if dosya_yil and dosya_sira else None,
+            kararNo=f"{karar_yil}/{karar_sira}" if karar_yil and karar_sira else None,
+            kararTarihi=payload.get("kararTarihi"),
+            mahkemeAdi=payload.get("mahkemeAdi"),
+            ustKararTuru=payload.get("ustKararTuruTitle"),
+            davaTuru=payload.get("davaTuruTitle"),
+        )
 
     async def close_client_session(self):
-        """Closes the HTTPX client session."""
+        """Close the HTTPX async client session."""
         await self.http_client.aclose()
         logger.info("YargitayOfficialApiClient: HTTP client session closed.")

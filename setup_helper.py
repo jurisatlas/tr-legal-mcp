@@ -1072,7 +1072,7 @@ def launch_gui(tr_dir: pathlib.Path, venv_python: str, *, dry_run: bool = False)
 
     ttk.Label(
         tab_setup,
-        text="Not: ChatGPT Desktop ve Claude Web (claude.ai) yerel dosya yerine Uzak HTTPS Bağlayıcısı kullanır; sahte dosya oluşturulmaz.",
+        text="Not: JurisAtlas Türkiye yerel olarak çalışır. Yalnızca tarayıcıda çalışan ChatGPT Web ve Claude Web yerel araçları doğrudan başlatamaz.",
         foreground="#555555",
     ).pack(anchor="w", pady=(4, 8))
 
@@ -1276,7 +1276,7 @@ def run_cli_setup(
     for name, path, ok, msg in configured:
         tag = "[OK]  " if ok else "[ATLA]"
         print(f"      -> {tag} {name:26} {msg:22} {path}")
-    print("      -> [NOT]  ChatGPT Desktop & Claude Web (claude.ai) yerel dosya yerine Uzak HTTPS Bağlayıcısı kullanır.")
+    print("      -> [NOT]  JurisAtlas Türkiye yerel çalışır. Yalnızca tarayıcıdaki ChatGPT Web ve Claude Web yerel MCP başlatamaz.")
 
     print("\n   [3] Canlı UYAP bağlantı testi")
     if skip_live_test:

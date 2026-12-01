@@ -1,5 +1,4 @@
-﻿﻿#!/usr/bin/env pwsh
-# =============================================================================
+﻿# =============================================================================
 # JurisAtlas Türkiye (tr-legal-mcp) — Windows Otomatik Kurulum ve Kaldırma Betiği
 #
 # Kullanım (PowerShell):
@@ -145,20 +144,46 @@ function Install-TrLegalMcp {
     Step 1 "MCP kaynak dosyaları kalıcı klasöre hazırlanıyor"
     $mainPy = Join-Path $TargetDir 'mcp_server_main.py'
 
+    $TempRoot = try { (Get-Item -LiteralPath $env:TEMP).FullName } catch { $env:TEMP }
+
+    function Remove-TrTempSafe($pathToDelete) {
+        if (-not $pathToDelete) { return }
+        try {
+            if ([System.IO.File]::Exists($pathToDelete)) {
+                [System.IO.File]::Delete($pathToDelete)
+            } elseif ([System.IO.Directory]::Exists($pathToDelete)) {
+                [System.IO.Directory]::Delete($pathToDelete, $true)
+            }
+        } catch {
+            # Gecici temizlik hatasi kurulumu kesintiye ugratmamali
+        }
+    }
+
     function Get-TrZipSource {
-        $zip = Join-Path $env:TEMP ("tr-legal-mcp-" + [guid]::NewGuid().ToString() + ".zip")
-        $ext = Join-Path $env:TEMP ("tr-legal-mcp-" + [guid]::NewGuid().ToString())
+        $zip = Join-Path $TempRoot ("tr-legal-mcp-" + [guid]::NewGuid().ToString() + ".zip")
+        $ext = Join-Path $TempRoot ("tr-legal-mcp-" + [guid]::NewGuid().ToString())
         try {
             Info "GitHub üzerinden arşiv indiriliyor ($ZipUrl)..."
             Invoke-WebRequest -Uri $ZipUrl -OutFile $zip -UseBasicParsing -ErrorAction Stop
             Info ("İndirildi: {0:N1} MB, ayıklanıyor..." -f ((Get-Item -LiteralPath $zip).Length / 1MB))
-            Expand-Archive -Path $zip -DestinationPath $ext -Force -ErrorAction Stop
+            Expand-Archive -LiteralPath $zip -DestinationPath $ext -Force -ErrorAction Stop
             $src = Get-ChildItem -LiteralPath $ext -Directory | Select-Object -First 1
             if (-not $src) { throw "İndirilen ZIP arşivi boş." }
             New-Item -ItemType Directory -Force -Path $TargetDir | Out-Null
-            Copy-Item -Path (Join-Path $src.FullName '*') -Destination $TargetDir -Recurse -Force -ErrorAction Stop
+            $srcRoot = $src.FullName.TrimEnd('\')
+            Get-ChildItem -LiteralPath $srcRoot -Recurse -File -Force | ForEach-Object {
+                $rel = $_.FullName.Substring($srcRoot.Length + 1)
+                if ($rel -match '^(?:\.git|\.venv|__pycache__|dist|build)(?:\\|$)') { return }
+                $destFile = Join-Path $TargetDir $rel
+                $destParent = Split-Path -Parent $destFile
+                if (-not [System.IO.Directory]::Exists($destParent)) {
+                    [System.IO.Directory]::CreateDirectory($destParent) | Out-Null
+                }
+                [System.IO.File]::Copy($_.FullName, $destFile, $true)
+            }
         } finally {
-            Remove-Item -Recurse -Force $zip, $ext -ErrorAction SilentlyContinue
+            Remove-TrTempSafe $zip
+            Remove-TrTempSafe $ext
         }
     }
 
@@ -188,7 +213,7 @@ function Install-TrLegalMcp {
             Get-TrZipSource
         } catch {
             if (Test-Path -LiteralPath $mainPy) {
-                Warn "Güncelleme indirilemedi, mevcut yerel dosyalarla devam ediliyor."
+                Warn "Güncelleme tamamlanamadı ($($_.Exception.Message)), mevcut yerel dosyalarla devam ediliyor."
             } else {
                 throw "Kaynak dosyalar indirilemedi: $($_.Exception.Message)"
             }
@@ -198,6 +223,7 @@ function Install-TrLegalMcp {
     if (-not (Test-Path -LiteralPath $mainPy)) {
         throw "Kaynak dosyalar bulunamadı ($mainPy). İnternet bağlantınızı kontrol edin."
     }
+    try { $TargetDir = (Get-Item -LiteralPath $TargetDir).FullName } catch { }
     Ok "Kaynak dosyalar hazır ($TargetDir)."
 
     # ------------------------------------------------------------------ 2
@@ -214,14 +240,14 @@ function Install-TrLegalMcp {
     if (-not $UvExe) {
         Info "Yedek yöntem: uv doğrudan GitHub sürümünden indiriliyor..."
         $uvArch = if ($arch -eq 'ARM64') { 'aarch64' } else { 'x86_64' }
-        $uvZip = Join-Path $env:TEMP ("uv-" + [guid]::NewGuid().ToString() + ".zip")
+        $uvZip = Join-Path $TempRoot ("uv-" + [guid]::NewGuid().ToString() + ".zip")
         $uvDir = "$env:USERPROFILE\.local\bin"
         try {
             Invoke-WebRequest -Uri "https://github.com/astral-sh/uv/releases/latest/download/uv-$uvArch-pc-windows-msvc.zip" -OutFile $uvZip -UseBasicParsing -ErrorAction Stop
             New-Item -ItemType Directory -Force -Path $uvDir | Out-Null
-            Expand-Archive -Path $uvZip -DestinationPath $uvDir -Force -ErrorAction Stop
+            Expand-Archive -LiteralPath $uvZip -DestinationPath $uvDir -Force -ErrorAction Stop
         } finally {
-            Remove-Item -Force $uvZip -ErrorAction SilentlyContinue
+            Remove-TrTempSafe $uvZip
         }
         Update-TrSessionPath
         $UvExe = Find-TrUvExecutable
@@ -248,7 +274,7 @@ function Install-TrLegalMcp {
     } else {
         if ($vcVer) { Info "Visual C++ $vcVer eski." } else { Info "Visual C++ çalışma zamanı bulunamadı." }
         Info "Güncel sürüm indiriliyor (yönetici izni penceresi çıkarsa 'Evet' seçebilirsiniz)..."
-        $vcExe = Join-Path $env:TEMP 'vc_redist.x64.exe'
+        $vcExe = Join-Path $TempRoot 'vc_redist.x64.exe'
         try {
             Invoke-WebRequest -Uri 'https://aka.ms/vs/17/release/vc_redist.x64.exe' -OutFile $vcExe -UseBasicParsing -ErrorAction Stop
             $p = Start-Process -FilePath $vcExe -ArgumentList '/install', '/quiet', '/norestart' -Verb RunAs -Wait -PassThru -ErrorAction Stop
@@ -260,7 +286,7 @@ function Install-TrLegalMcp {
         } catch {
             Warn "Visual C++ kurulamadı veya izin verilmedi; kuruluma devam ediliyor."
         } finally {
-            Remove-Item -Force $vcExe -ErrorAction SilentlyContinue
+            Remove-TrTempSafe $vcExe
         }
     }
 
@@ -303,24 +329,23 @@ function Install-TrLegalMcp {
         }
     }
 
-    Push-Location -LiteralPath $TargetDir
+    try { $TargetDir = (Get-Item -LiteralPath $TargetDir).FullName } catch { }
     $syncCode = 1
     $prevPref = $ErrorActionPreference
     $ErrorActionPreference = 'Continue'
     try {
-        & $UvExe sync --python $PyRequest
+        & $UvExe sync --directory $TargetDir --python $PyRequest
         $syncCode = $LASTEXITCODE
     } finally {
         $ErrorActionPreference = $prevPref
-        Pop-Location
     }
     if (($syncCode -ne 0) -or -not (Test-Path -LiteralPath $VenvPython)) {
-        throw "Python kütüphaneleri kurulamadi (çıkış kodu: $syncCode)."
+        throw "Python kütüphaneleri kurulamadı (çıkış kodu: $syncCode)."
     }
     Ok "Tüm kütüphaneler kuruldu."
 
     # ------------------------------------------------------------------ 6
-    Step 6 "Sunucu doğrulaması ve yapay zekâ asistanı yapılandırması"
+    Step 6 "Sunucu doğrulaması ve yapay zeka asistanı yapılandırması"
     $helperArgs = @((Join-Path $TargetDir 'setup_helper.py'), '--dir', $TargetDir, '--python', $VenvPython)
     if ($UseGui -or ($env:TR_LEGAL_MCP_GUI -eq '1')) { $helperArgs += '--gui' }
     if ($IsDryRun -or ($env:TR_LEGAL_MCP_DRY_RUN -eq '1')) { $helperArgs += '--dry-run' }
@@ -340,7 +365,7 @@ function Install-TrLegalMcp {
         Write-Host "========================================================================" -ForegroundColor Green
         Write-Host "  KURULUM BAŞARIYLA TAMAMLANDI — JurisAtlas Türkiye (tr-legal-mcp)      " -ForegroundColor Green
         Write-Host "========================================================================" -ForegroundColor Green
-        Write-Host "  Şimdi kullandığınız yapay zekâ uygulamasını TAMAMEN kapatıp açın"
+        Write-Host "  Şimdi kullandığınız yapay zeka uygulamasını TAMAMEN kapatıp açın"
         Write-Host "  (Claude Desktop için: saat yanındaki tepsi simgesine sağ tık > Quit)."
         Write-Host "  Tek tıkla kaldırmak için: setup_helper.py --uninstall"
         Write-Host "========================================================================" -ForegroundColor Green
