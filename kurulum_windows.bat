@@ -20,7 +20,7 @@ exit /b %ERRORLEVEL%
 
 rem Tek basina veya ZIP onizlemesinden acildiginda GitHub'dan guncel install.ps1'i arka planda indirip calistirir
 echo ========================================================================
-echo   JurisAtlas Turkiye (tr-legal-mcp) v2.0 - Windows Kurulumu
+echo   JurisAtlas Turkiye (tr-legal-mcp) v2.0.1 - Windows Kurulumu
 echo   Salt Okunur  ^|  Ucretsiz (MIT)  ^|  Kisisel Dosyalariniza Dokunmaz
 echo ========================================================================
 echo.

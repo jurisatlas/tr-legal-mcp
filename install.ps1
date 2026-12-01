@@ -102,7 +102,7 @@ function Install-TrLegalMcp {
     function Warn($text)     { Write-Host "      -> UYARI: $text" -ForegroundColor DarkYellow }
 
     Write-Host "========================================================================" -ForegroundColor Cyan
-    Write-Host "   JurisAtlas Türkiye (tr-legal-mcp) v2.0 — Otomatik Kurulum (Windows)  " -ForegroundColor Cyan
+    Write-Host "   JurisAtlas Türkiye (tr-legal-mcp) v2.0.1 — Otomatik Kurulum (Windows)  " -ForegroundColor Cyan
     Write-Host "   Salt Okunur | Ücretsiz (MIT) | Kişisel Dosyalarınıza Dokunmaz        " -ForegroundColor Cyan
     Write-Host "========================================================================" -ForegroundColor Cyan
     Write-Host "   Kurulum klasörü: $TargetDir"

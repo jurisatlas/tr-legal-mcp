@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 """
-JurisAtlas Türkiye (`tr-legal-mcp`) — Kurulum, Yapılandırma, Kaldırma ve Doğrulama Yardımcısı (v2.0.0)
+JurisAtlas Türkiye (`tr-legal-mcp`) — Kurulum, Yapılandırma, Kaldırma ve Doğrulama Yardımcısı (v2.0.1)
 
 Özellikler:
 - Kurulu yapay zeka uygulamalarını otomatik tespit eder (Claude Desktop MSIX/Klasik,
@@ -35,7 +35,7 @@ SERVER_NAME = "tr-legal-mcp"
 LEGACY_SERVER_NAMES: Tuple[str, ...] = ("yargi-ve-mevzuat-mcp", "yargi-mcp")
 ALL_SERVER_NAMES: Tuple[str, ...] = (SERVER_NAME, *LEGACY_SERVER_NAMES)
 
-APP_VERSION = "2.0.0"
+APP_VERSION = "2.0.1"
 APP_TITLE = "JurisAtlas Türkiye (tr-legal-mcp)"
 REPO_URL = "https://github.com/jurisatlas/tr-legal-mcp"
 

@@ -5,7 +5,7 @@ title JurisAtlas Turkiye (tr-legal-mcp) - Windows Kurulumu
 color 0F
 
 echo ========================================================================
-echo   JurisAtlas Turkiye (tr-legal-mcp) v2.0 - Windows Kurulumu
+echo   JurisAtlas Turkiye (tr-legal-mcp) v2.0.1 - Windows Kurulumu
 echo   Salt Okunur  ^|  Ucretsiz (MIT)  ^|  Kisisel Dosyalariniza Dokunmaz
 echo ========================================================================
 echo.

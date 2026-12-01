@@ -2,7 +2,7 @@
   "manifest_version": "0.4",
   "name": "tr-legal-mcp",
   "display_name": "JurisAtlas Türkiye — Türk Hukuku, Yargı & UYAP Mevzuat (24 Kurum)",
-  "version": "2.0.0",
+  "version": "2.0.1",
   "description": "Read-only official Turkish legislation (UYAP Mevzuat & Resmî Gazete), 3-tier court precedent (Yargıtay, Danıştay, AYM, BAM, UYAP Emsal, AİHM), and 13 Turkish regulatory authorities.",
   "long_description": "JurisAtlas Türkiye (tr-legal-mcp) connects Claude Desktop directly to 24 official Turkish judicial, legislation, and regulatory archives (Yargıtay, Danıştay, Constitutional Court / AYM, UYAP Emsal, UYAP Bedesten Unified Case Law, Uyuşmazlık, Sayıştay, ECtHR HUDOC, UYAP Mevzuat, Resmî Gazete, KİK, Rekabet Kurumu, KVKK, BDDK, BTK, EPDK, GİB, HSK, KDK, Reklam Kurulu, Sigorta Tahkim, SPK, TBB, and optional Semantic Search). It is 100% read-only, never accesses your personal files, requires zero API keys, and runs locally on your device.",
   "author": {

@@ -436,7 +436,7 @@ from reklam_mcp_module.models import (
 # MCP app for Turkish legal databases with explicit capabilities
 app = FastMCP(
     name="JurisAtlas Türkiye (tr-legal-mcp)",
-    version="2.0.0"
+    version="2.0.1"
 )
 
 # --- Health Check Functions (using individual clients) ---

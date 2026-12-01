@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 """
-Comprehensive verification suite for JurisAtlas Türkiye (`tr-legal-mcp` v2.0.0).
+Comprehensive verification suite for JurisAtlas Türkiye (`tr-legal-mcp` v2.0.1).
 
 All filesystem & config tests run strictly inside isolated temporary directories —
 they NEVER touch real user AI client configurations or files outside the test tempdir.
@@ -65,7 +65,7 @@ class TestPackageAndModules(unittest.TestCase):
         data = tomllib.loads((REPO_ROOT / "pyproject.toml").read_text(encoding="utf-8"))
         proj = data["project"]
         self.assertEqual(proj["name"], "tr-legal-mcp")
-        self.assertEqual(proj["version"], "2.0.0")
+        self.assertEqual(proj["version"], "2.0.1")
         scripts = proj["scripts"]
         self.assertEqual(scripts["tr-legal-mcp"], "mcp_server_main:main")
         self.assertEqual(scripts["yargi-mcp"], "mcp_server_main:main")
@@ -112,7 +112,7 @@ class TestPackageAndModules(unittest.TestCase):
             self.assertIn(required_tool, tools)
         self.assertEqual(prompts, EXPECTED_PROMPTS)
         self.assertIn('name="JurisAtlas Türkiye (tr-legal-mcp)"', src)
-        self.assertIn('version="2.0.0"', src)
+        self.assertIn('version="2.0.1"', src)
 
     def test_mcp_server_main_live_import_when_fastmcp_available(self) -> None:
         if importlib.util.find_spec("fastmcp") is None:
@@ -523,7 +523,7 @@ class TestDocsAndMcpbBundle(unittest.TestCase):
         with tempfile.TemporaryDirectory() as td:
             out_path = pathlib.Path(td) / "tr-legal-mcp.mcpb"
             built = mcpb_builder.build_mcpb(REPO_ROOT, out_path)
-            summary = mcpb_builder.validate_mcpb(built, expected_version="2.0.0")
+            summary = mcpb_builder.validate_mcpb(built, expected_version="2.0.1")
             self.assertEqual(summary["manifest_version"], "0.4")
             self.assertEqual(summary["server_type"], "uv")
             self.assertEqual(summary["entry_point"], "mcp_server_main.py")
@@ -538,8 +538,8 @@ class TestDocsAndMcpbBundle(unittest.TestCase):
 
         dist_mcpb = REPO_ROOT / "dist" / "tr-legal-mcp.mcpb"
         if dist_mcpb.is_file():
-            dist_summary = mcpb_builder.validate_mcpb(dist_mcpb, expected_version="2.0.0")
-            self.assertEqual(dist_summary["package_version"], "2.0.0")
+            dist_summary = mcpb_builder.validate_mcpb(dist_mcpb, expected_version="2.0.1")
+            self.assertEqual(dist_summary["package_version"], "2.0.1")
 
 
 class TestRenewedYargitayOfficialApi(unittest.TestCase):
